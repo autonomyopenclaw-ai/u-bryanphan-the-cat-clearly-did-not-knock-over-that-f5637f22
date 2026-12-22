@@ -1,0 +1,2 @@
+# Runtime output directory (entrypoint writes entry.png there)
+output/
