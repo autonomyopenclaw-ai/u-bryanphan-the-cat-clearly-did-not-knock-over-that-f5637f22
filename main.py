@@ -78,7 +78,6 @@ def draw_ellipse(pixels: bytearray, width: int, height: int, cx: int, cy: int, r
     for dy in range(-ry, ry + 1):
         yy = cy + dy
         if 0 <= yy < height:
-            # Ellipse equation: (x-cx)^2/rx^2 + (y-cy)^2/ry^2 <= 1
             dx_max = int(rx * (1 - (dy * dy) / (ry * ry)) ** 0.5) if ry > 0 else 0
             for dx in range(-dx_max, dx_max + 1):
                 xx = cx + dx
@@ -131,7 +130,6 @@ def generate_scene(width: int = 1024, height: int = 1024) -> bytes:
         pixels[idx + 2] = min(255, pixels[idx + 2] + 10)
 
     # ---- Mug (tipped over, on its side) ----
-    # Position: left side, resting on floor, spilled coffee to the right
     mug_cx = int(width * 0.28)
     mug_cy = int(height * 0.72)
     mug_w = int(width * 0.18)
@@ -165,14 +163,16 @@ def generate_scene(width: int = 1024, height: int = 1024) -> bytes:
     # Shadow under mug
     draw_ellipse(pixels, width, height, mug_cx, mug_cy + int(mug_h * 0.55), int(mug_w * 0.9), int(height * 0.02), SHADOW)
 
-    # ---- Cat (sitting calmly on the right, looking innocent) ----
-    cat_x = int(width * 0.65)
+    # ---- Cat (sitting calmly on the right, acting completely innocent) ----
+    # The cat looks away from the mug, eyes wide and "who, me?" expression,
+    # paws tucked neatly under its chest - the picture of innocence.
+    cat_x = int(width * 0.68)
     cat_y = int(height * 0.55)
 
     # Cat body (sitting - rounded rectangle)
     draw_ellipse(pixels, width, height, cat_x, cat_y, int(width * 0.15), int(height * 0.18), CAT_BODY)
 
-    # Cat head
+    # Cat head (turned slightly away, innocent profile)
     head_x = cat_x + int(width * 0.02)
     head_y = cat_y - int(height * 0.20)
     draw_ellipse(pixels, width, height, head_x, head_y, int(width * 0.09), int(height * 0.09), CAT_BODY)
@@ -185,46 +185,31 @@ def generate_scene(width: int = 1024, height: int = 1024) -> bytes:
     draw_circle(pixels, width, height, head_x - int(width * 0.055), head_y - int(height * 0.07), int(ear_size * 0.5), NOSE_PINK)
     draw_circle(pixels, width, height, head_x + int(width * 0.055), head_y - int(height * 0.07), int(ear_size * 0.5), NOSE_PINK)
 
-    # Cat eyes - wide innocent eyes
-    eye_y = head_y - int(height * 0.01)
-    eye_spacing = int(width * 0.035)
-    eye_r = int(width * 0.022)
+    # Cat eyes - wide innocent "who, me?" eyes looking up and away
+    eye_y = head_y - int(height * 0.015)
+    eye_spacing = int(width * 0.03)
+    eye_r = int(width * 0.02)
     # Left eye
     draw_circle(pixels, width, height, head_x - eye_spacing, eye_y, eye_r, EYE_WHITE)
     draw_circle(pixels, width, height, head_x - eye_spacing, eye_y, int(eye_r * 0.5), EYE_GREEN)
-    draw_circle(pixels, width, height, head_x - eye_spacing, eye_y, int(eye_r * 0.25), EYE_BLACK)
+    draw_circle(pixels, width, height, head_x - eye_spacing + int(width * 0.006), eye_y - int(height * 0.003), int(eye_r * 0.25), EYE_BLACK)
     # Right eye
     draw_circle(pixels, width, height, head_x + eye_spacing, eye_y, eye_r, EYE_WHITE)
     draw_circle(pixels, width, height, head_x + eye_spacing, eye_y, int(eye_r * 0.5), EYE_GREEN)
-    draw_circle(pixels, width, height, head_x + eye_spacing, eye_y, int(eye_r * 0.25), EYE_BLACK)
+    draw_circle(pixels, width, height, head_x + eye_spacing + int(width * 0.006), eye_y - int(height * 0.003), int(eye_r * 0.25), EYE_BLACK)
 
     # Nose
-    draw_circle(pixels, width, height, head_x, eye_y + int(height * 0.035), int(width * 0.012), NOSE_PINK)
+    draw_circle(pixels, width, height, head_x, eye_y + int(height * 0.035), int(width * 0.011), NOSE_PINK)
 
-    # Whiskers (simple lines via small rects)
-    whisker_y = eye_y + int(height * 0.035)
-    for wx in range(-int(width * 0.05), -int(width * 0.01)):
-        idx = (whisker_y * width + (head_x + wx)) * 3
-        if 0 <= head_x + wx < width:
-            pixels[idx] = 80
-            pixels[idx + 1] = 75
-            pixels[idx + 2] = 70
-    for wx in range(int(width * 0.01), int(width * 0.05)):
-        idx = (whisker_y * width + (head_x + wx)) * 3
-        if 0 <= head_x + wx < width:
-            pixels[idx] = 80
-            pixels[idx + 1] = 75
-            pixels[idx + 2] = 70
-
-    # Front paws (tucked under chest, innocent pose)
+    # Front paws (tucked neatly under chest, innocent pose)
     paw_y = cat_y + int(height * 0.10)
     draw_ellipse(pixels, width, height, cat_x - int(width * 0.06), paw_y, int(width * 0.035), int(height * 0.02), CAT_BODY)
     draw_ellipse(pixels, width, height, cat_x + int(width * 0.06), paw_y, int(width * 0.035), int(height * 0.02), CAT_BODY)
 
-    # Tail (curled around, relaxed)
+    # Tail (curled loosely around body, relaxed)
     tail_x = cat_x - int(width * 0.15)
-    tail_y = cat_y
-    draw_ellipse(pixels, width, height, tail_x, tail_y, int(width * 0.03), int(height * 0.12), CAT_BODY)
+    tail_y = cat_y + int(height * 0.02)
+    draw_ellipse(pixels, width, height, tail_x, tail_y, int(width * 0.03), int(height * 0.14), CAT_BODY)
 
     # White chest patch
     draw_ellipse(pixels, width, height, cat_x, cat_y + int(height * 0.06), int(width * 0.07), int(height * 0.07), CAT_WHITE)
@@ -238,6 +223,14 @@ def generate_scene(width: int = 1024, height: int = 1024) -> bytes:
 
     # Shadow under cat
     draw_ellipse(pixels, width, height, cat_x, cat_y + int(height * 0.20), int(width * 0.18), int(height * 0.02), SHADOW)
+
+    # ---- "Innocent" little thought bubble hint (text-free visual gag) ----
+    # A small heart above the cat's head suggests it was daydreaming, not mug-pushing.
+    heart_x = head_x - int(width * 0.03)
+    heart_y = head_y - int(height * 0.13)
+    draw_ellipse(pixels, width, height, heart_x, heart_y, int(width * 0.014), int(height * 0.014), NOSE_PINK)
+    draw_ellipse(pixels, width, height, heart_x + int(width * 0.01), heart_y, int(width * 0.014), int(height * 0.014), NOSE_PINK)
+    draw_circle(pixels, width, height, heart_x + int(width * 0.005), heart_y + int(height * 0.01), int(width * 0.014), NOSE_PINK)
 
     return bytes(pixels)
 
